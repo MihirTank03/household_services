@@ -1,0 +1,532 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-shield-alt me-2"></i>Admin Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin.analytics') }}" class="sidebar-link">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </a>
+            <a href="#servicesSection" class="sidebar-link">
+                <i class="fas fa-concierge-bell"></i> Services
+            </a>
+            <a href="#usersSection" class="sidebar-link">
+                <i class="fas fa-users"></i> Users
+            </a>
+            <a href="#bookingsSection" class="sidebar-link">
+                <i class="fas fa-calendar"></i> Bookings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <h2 class="mb-1">Admin Dashboard</h2>
+            <p class="text-secondary mb-0">System overview and management</p>
+        </section>
+
+        <!-- Stats Row 1 -->
+        <div class="row g-3 mb-4">
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-users mb-2" style="font-size:1.5rem; color: var(--primary-warm);"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.total_users }}</h4>
+                        <small class="text-muted">Total Users</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-user-check mb-2" style="font-size:1.5rem; color: #10b981;"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.total_customers }}</h4>
+                        <small class="text-muted">Customers</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-tools mb-2" style="font-size:1.5rem; color: var(--secondary-rose);"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.total_professionals }}</h4>
+                        <small class="text-muted">Professionals</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-calendar-check mb-2" style="font-size:1.5rem; color: #fbbf24;"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.total_bookings }}</h4>
+                        <small class="text-muted">Bookings</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-check-double mb-2" style="font-size:1.5rem; color: #10b981;"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.completed_bookings }}</h4>
+                        <small class="text-muted">Completed</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-dollar-sign mb-2" style="font-size:1.5rem; color: var(--accent-gold);"></i>
+                        <h4 class="gradient-text mb-0">${{ "%.0f"|format(stats.total_revenue) }}</h4>
+                        <small class="text-muted">Revenue</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Bookings by Status</h6>
+                    </div>
+                    <div class="card-body"><canvas id="statusChart" height="250"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Service Usage</h6>
+                    </div>
+                    <div class="card-body"><canvas id="serviceChart" height="250"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Monthly Revenue</h6>
+                    </div>
+                    <div class="card-body"><canvas id="revenueChart" height="250"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Management -->
+        <div id="servicesSection" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Manage Services</h4>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+                    <i class="fas fa-plus me-1"></i> Add Service
+                </button>
+            </div>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-dark mb-0">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in services %}
+                            <tr>
+                                <td><strong>{{ service.name }}</strong></td>
+                                <td><span class="badge badge-primary">{{ service.category.capitalize() }}</span></td>
+                                <td>${{ service.base_price }}/hr</td>
+                                <td>{{ service.duration_minutes }} min</td>
+                                <td>
+                                    {% if service.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                        data-bs-target="#editServiceModal{{ service.id }}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <form method="POST"
+                                        action="{{ url_for('admin.delete_service', service_id=service.id) }}"
+                                        style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('Deactivate this service?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            <!-- Edit Service Modal -->
+                            <div class="modal fade" id="editServiceModal{{ service.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="POST"
+                                            action="{{ url_for('admin.update_service', service_id=service.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit {{ service.name }}</h5><button
+                                                    type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3"><label class="form-label">Name</label><input
+                                                        type="text" class="form-control" name="name"
+                                                        value="{{ service.name }}" required></div>
+                                                <div class="mb-3"><label class="form-label">Description</label><textarea
+                                                        class="form-control" name="description"
+                                                        rows="3">{{ service.description }}</textarea></div>
+                                                <div class="mb-3"><label class="form-label">Category</label>
+                                                    <select class="form-select" name="category">
+                                                        {% for cat in
+                                                        ['electrician','plumber','cleaner','carpenter','painter','hvac']
+                                                        %}
+                                                        <option value="{{ cat }}" {{ 'selected' if service.category==cat
+                                                            }}>{{ cat.capitalize() }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-6 mb-3"><label class="form-label">Base Price
+                                                            ($)</label><input type="number" class="form-control"
+                                                            name="base_price" value="{{ service.base_price }}"
+                                                            step="0.01" required></div>
+                                                    <div class="col-6 mb-3"><label class="form-label">Duration
+                                                            (min)</label><input type="number" class="form-control"
+                                                            name="duration_minutes"
+                                                            value="{{ service.duration_minutes }}" required></div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer"><button type="button"
+                                                    class="btn btn-outline-primary"
+                                                    data-bs-dismiss="modal">Cancel</button><button type="submit"
+                                                    class="btn btn-primary">Save Changes</button></div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Management -->
+        <div id="usersSection" class="mb-5">
+            <h4 class="mb-3">Manage Users</h4>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-dark mb-0">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td><strong>{{ user.username }}</strong></td>
+                                <td>{{ user.email }}</td>
+                                <td><span
+                                        class="badge {{ 'badge-primary' if user.role == 'admin' else 'badge-success' if user.role == 'customer' else 'badge-warning' }}">{{
+                                        user.role.capitalize() }}</span></td>
+                                <td>
+                                    {% if user.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    {% if user.role != 'admin' %}
+                                    <form method="POST"
+                                        action="{{ url_for('admin.toggle_user_active', user_id=user.id) }}"
+                                        style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit"
+                                            class="btn btn-sm {{ 'btn-danger' if user.is_active else 'btn-success' }}"
+                                            onclick="return confirm('{{ 'Deactivate' if user.is_active else 'Activate' }} this user?')">
+                                            <i class="fas fa-{{ 'ban' if user.is_active else 'check' }}"></i>
+                                            {{ 'Deactivate' if user.is_active else 'Activate' }}
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professionals Verification -->
+        {% if professionals %}
+        <div class="mb-5">
+            <h4 class="mb-3">Professional Verification</h4>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-dark mb-0">
+                        <thead>
+                            <tr>
+                                <th>Professional</th>
+                                <th>Category</th>
+                                <th>Rating</th>
+                                <th>Jobs</th>
+                                <th>Verified</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prof in professionals %}
+                            <tr>
+                                <td><strong>{{ prof.user.username }}</strong><br><small class="text-muted">{{
+                                        prof.user.email }}</small></td>
+                                <td><span class="badge badge-primary">{{ prof.service_category.capitalize() }}</span>
+                                </td>
+                                <td>{{ prof.rating }}/5 <i class="fas fa-star"
+                                        style="color: var(--accent-gold); font-size:0.75rem;"></i></td>
+                                <td>{{ prof.total_jobs }}</td>
+                                <td>
+                                    {% if prof.verified %}
+                                    <span class="badge badge-success">Verified</span>
+                                    {% else %}
+                                    <span class="badge badge-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST"
+                                        action="{{ url_for('admin.verify_professional', prof_id=prof.id) }}"
+                                        style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit"
+                                            class="btn btn-sm {{ 'btn-warning' if prof.verified else 'btn-success' }}">
+                                            <i class="fas fa-{{ 'times' if prof.verified else 'check' }}"></i>
+                                            {{ 'Unverify' if prof.verified else 'Verify' }}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Top Professionals -->
+        {% if top_professionals %}
+        <div class="mb-5">
+            <h4 class="mb-3">Top Professionals</h4>
+            <div class="row g-3">
+                {% for prof in top_professionals %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="icon-gradient icon-gradient-cyan">
+                                <i class="fas fa-user-tie" style="color: white;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">{{ prof.user.username }}</h6>
+                                <small class="text-muted">{{ prof.service_category.capitalize() }}</small>
+                                <div>
+                                    {% for i in range(5) %}
+                                    <i class="fas fa-star"
+                                        style="color: {{ 'var(--accent-gold)' if i < (prof.rating|int) else 'var(--text-muted)' }}; font-size: 0.7rem;"></i>
+                                    {% endfor %}
+                                    <small class="text-muted ms-1">{{ prof.rating }} · {{ prof.total_jobs }}
+                                        jobs</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Bookings -->
+        <div id="bookingsSection" class="mb-5">
+            <h4 class="mb-3">Recent Bookings</h4>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-dark mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                            <tr>
+                                <td><strong>#{{ booking.id }}</strong></td>
+                                <td>{{ booking.customer.username }}</td>
+                                <td>{{ booking.service.name }}</td>
+                                <td>{{ booking.booking_date.strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    {% if booking.status == 'pending' %}<span class="badge badge-warning">Pending</span>
+                                    {% elif booking.status == 'accepted' %}<span
+                                        class="badge badge-primary">Accepted</span>
+                                    {% elif booking.status == 'completed' %}<span
+                                        class="badge badge-success">Completed</span>
+                                    {% elif booking.status == 'cancelled' %}<span
+                                        class="badge badge-danger">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>${{ booking.price if booking.price else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Service Modal -->
+<div class="modal fade" id="addServiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.add_service') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Service</h5><button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Service Name</label><input type="text"
+                            class="form-control" name="name" required></div>
+                    <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control"
+                            name="description" rows="3"></textarea></div>
+                    <div class="mb-3"><label class="form-label">Category</label>
+                        <select class="form-select" name="category" required>
+                            <option value="electrician">Electrician</option>
+                            <option value="plumber">Plumber</option>
+                            <option value="cleaner">Cleaner</option>
+                            <option value="carpenter">Carpenter</option>
+                            <option value="painter">Painter</option>
+                            <option value="hvac">HVAC Technician</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Icon Class</label><input type="text"
+                            class="form-control" name="icon" placeholder="e.g. fa-bolt" value="fa-wrench"></div>
+                    <div class="row">
+                        <div class="col-6 mb-3"><label class="form-label">Base Price ($)</label><input type="number"
+                                class="form-control" name="base_price" value="50" step="0.01" required></div>
+                        <div class="col-6 mb-3"><label class="form-label">Duration (min)</label><input type="number"
+                                class="form-control" name="duration_minutes" value="60" required></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-outline-primary"
+                        data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Add
+                        Service</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Chart defaults
+    Chart.defaults.color = '#b0a695';
+    Chart.defaults.font.family = 'Inter';
+
+    // Bookings by Status - Doughnut
+    new Chart(document.getElementById('statusChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ chart_status.labels | tojson }},
+        datasets: [{
+            data: {{ chart_status['values'] | tojson }},
+        backgroundColor: ['#f6c23e', '#4e73df', '#1cc88a', '#e74a3b'],
+        borderWidth: 1
+        }]
+    },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+    // Services Chart
+    const servicesCtx = document.getElementById('serviceChart').getContext('2d');
+    new Chart(servicesCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_services.labels | tojson }},
+        datasets: [{
+            label: 'Bookings',
+            data: {{ chart_services['values'] | tojson }},
+        backgroundColor: '#4e73df',
+        borderRadius: 5
+        }]
+    },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_revenue.labels | tojson }},
+        datasets: [{
+            label: 'Revenue ($)',
+            data: {{ chart_revenue['values'] | tojson }},
+        borderColor: '#1cc88a',
+        backgroundColor: 'rgba(28, 200, 138, 0.1)',
+        tension: 0.3,
+        fill: true
+        }]
+    },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: 'rgba(229,148,58,0.1)' } }, x: { grid: { display: false } } }, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

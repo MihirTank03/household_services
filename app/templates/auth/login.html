@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - HomeServe{% endblock %}
+
+{% block content %}
+<section class="section-padding"
+    style="padding-top: 4rem; padding-bottom: 4rem; display: flex; align-items: center; min-height: calc(100vh - 200px);">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="row g-4 align-items-center">
+                    <!-- Left side - Role selection -->
+                    <div class="col-lg-6">
+                        <div class="mb-4">
+                            <h2 class="gradient-text mb-2">Welcome to HomeServe</h2>
+                            <p class="text-secondary">Connect with trusted service professionals</p>
+                        </div>
+
+                        <div class="mb-4">
+                            <p class="fw-semibold mb-3">Select your account type:</p>
+                            <div class="d-grid gap-2">
+                                <!-- Customer Option -->
+                                <button type="button" class="role-selector active" data-role="customer"
+                                    onclick="selectRole('customer')">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="role-icon customer-icon">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold text-dark">I'm Looking for Services</div>
+                                            <div class="small text-secondary">Book professional services</div>
+                                        </div>
+                                    </div>
+                                </button>
+
+                                <!-- Professional Option -->
+                                <button type="button" class="role-selector" data-role="professional"
+                                    onclick="selectRole('professional')">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="role-icon professional-icon">
+                                            <i class="fas fa-tools"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold text-dark">I Provide Services</div>
+                                            <div class="small text-secondary">Manage your service offerings</div>
+                                        </div>
+                                    </div>
+                                </button>
+
+                                <!-- Admin Option -->
+                                <button type="button" class="role-selector" data-role="admin"
+                                    onclick="selectRole('admin')">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <div class="role-icon admin-icon">
+                                            <i class="fas fa-shield-alt"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold text-dark">Platform Management</div>
+                                            <div class="small text-secondary">Manage the platform</div>
+                                        </div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card glow-sm"
+                            style="background: rgba(13, 110, 253, 0.05); border: 1px solid rgba(13, 110, 253, 0.1);">
+                            <div class="card-body p-3">
+                                <h6 class="mb-2 fw-semibold">Why HomeServe?</h6>
+                                <ul class="list-unstyled small mb-0 text-secondary">
+                                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i>Verified
+                                        professionals</li>
+                                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i>24/7 customer support
+                                    </li>
+                                    <li class="mb-2"><i class="fas fa-check text-primary me-2"></i>Secure payments</li>
+                                    <li><i class="fas fa-check text-primary me-2"></i>Easy scheduling</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right side - Login form -->
+                    <div class="col-lg-6">
+                        <div class="card glow-md">
+                            <div class="card-body p-5">
+                                <div class="text-center mb-4">
+                                    <h3 class="mb-2">Sign In</h3>
+                                    <p class="text-secondary mb-0" id="roleDescription">Sign in as Customer</p>
+                                </div>
+
+                                <!-- Error message -->
+                                {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                        aria-label="Close"></button>
+                                </div>
+                                {% endfor %}
+                                {% endif %}
+                                {% endwith %}
+
+                                <form method="POST" novalidate>
+                                    {{ form.hidden_tag() }}
+                                    {{ form.role(id="selectedRole", style="display: none;") }}
+
+                                    <div class="form-floating mb-3">
+                                        {{ form.email(class="form-control", placeholder="email@example.com",
+                                        required=true) }}
+                                        {{ form.email.label }}
+                                        {% if form.email.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="form-floating mb-2">
+                                        {{ form.password(class="form-control", placeholder="Password", required=true) }}
+                                        {{ form.password.label }}
+                                        {% if form.password.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            {{ form.remember_me(class="form-check-input") }}
+                                            {{ form.remember_me.label(class="form-check-label") }}
+                                        </div>
+                                    </div>
+
+                                    {{ form.submit(class="btn btn-primary w-100 mb-3 fw-semibold") }}
+                                </form>
+
+                                <div class="text-center mb-3">
+                                    <small class="text-secondary">
+                                        Don't have an account?
+                                        <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold">Sign
+                                            up here</a>
+                                    </small>
+                                </div>
+
+                                <div class="divider my-3"></div>
+
+                                <div class="text-center">
+                                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary w-100">
+                                        <i class="fas fa-user-plus me-2"></i> Create Account
+                                    </a>
+                                </div>
+
+                                <div class="text-center mt-3">
+                                    <small class="text-muted">
+                                        By logging in, you agree to our
+                                        <a href="#" class="text-primary">Terms of Service</a> and
+                                        <a href="#" class="text-primary">Privacy Policy</a>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .role-selector {
+        padding: 1rem;
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 0.5rem;
+        text-align: left;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .role-selector:hover {
+        border-color: #dee2e6;
+        background: #f8f9fa;
+    }
+
+    .role-selector.active {
+        border-color: #0d6efd;
+        background: rgba(13, 110, 253, 0.05);
+        box-shadow: 0 4px 6px rgba(13, 110, 253, 0.1);
+    }
+
+    .role-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        font-size: 1.25rem;
+    }
+
+    .role-icon.customer-icon {
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+    }
+
+    .role-icon.professional-icon {
+        background: rgba(255, 127, 14, 0.1);
+        color: #ff7f0e;
+    }
+
+    .role-icon.admin-icon {
+        background: rgba(128, 0, 128, 0.1);
+        color: #800080;
+    }
+
+    .role-selector.active .professional-icon {
+        background: rgba(255, 127, 14, 0.2);
+    }
+
+    .role-selector.active .admin-icon {
+        background: rgba(128, 0, 128, 0.2);
+    }
+</style>
+
+<script>
+    function selectRole(role) {
+        // Update hidden input
+        document.getElementById('selectedRole').value = role;
+
+        // Update active button
+        document.querySelectorAll('.role-selector').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-role="${role}"]`).classList.add('active');
+
+        // Update role description
+        const descriptions = {
+            'customer': 'Sign in as Customer',
+            'professional': 'Sign in as Service Professional',
+            'admin': 'Sign in as Admin'
+        };
+        if (document.getElementById('roleDescription')) {
+            document.getElementById('roleDescription').textContent = descriptions[role];
+        }
+    }
+
+    // Initial selection if needed
+    window.onload = function () {
+        const currentRole = document.getElementById('selectedRole').value || 'customer';
+        selectRole(currentRole);
+    };
+</script>
+{% endblock %}

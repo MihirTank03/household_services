@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Professional Dashboard - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-briefcase me-2"></i>Pro Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('professional.dashboard') }}" class="sidebar-link active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('professional.earnings') }}" class="sidebar-link">
+                <i class="fas fa-chart-line"></i> Earnings
+            </a>
+            <a href="{{ url_for('professional.profile') }}" class="sidebar-link">
+                <i class="fas fa-user-edit"></i> Profile
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <h2 class="mb-1">Hello, {{ current_user.username }}!</h2>
+            <p class="text-secondary mb-0">Manage your bookings and track your performance</p>
+        </section>
+
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-hourglass-half mb-2" style="font-size:1.3rem; color: #fbbf24;"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.pending_requests }}</h4>
+                        <small class="text-muted">Pending</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-calendar-day mb-2" style="font-size:1.3rem; color: var(--primary-warm);"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.today_bookings }}</h4>
+                        <small class="text-muted">Today</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-check-circle mb-2" style="font-size:1.3rem; color: #10b981;"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.total_completed }}</h4>
+                        <small class="text-muted">Completed</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-dollar-sign mb-2" style="font-size:1.3rem; color: var(--accent-gold);"></i>
+                        <h4 class="gradient-text mb-0">${{ "%.0f"|format(stats.total_earnings) }}</h4>
+                        <small class="text-muted">Earned</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-star mb-2" style="font-size:1.3rem; color: var(--accent-gold);"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.avg_rating }}</h4>
+                        <small class="text-muted">Avg Rating</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-comments mb-2" style="font-size:1.3rem; color: var(--secondary-rose);"></i>
+                        <h4 class="gradient-text mb-0">{{ stats.total_reviews }}</h4>
+                        <small class="text-muted">Reviews</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Requests -->
+        {% if pending_requests %}
+        <h5 class="mb-3"><i class="fas fa-bell me-2" style="color: #fbbf24;"></i>Pending Service Requests</h5>
+        <div class="row g-3 mb-4">
+            {% for booking in pending_requests %}
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">{{ booking.service.name }}</h6>
+                        <span class="badge badge-warning">New Request</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Date & Time</small>
+                                <strong>{{ booking.booking_date.strftime('%b %d, %Y') }} at {{
+                                    booking.booking_time.strftime('%I:%M %p') }}</strong>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Price</small>
+                                <h6 class="gradient-text mb-0">${{ booking.price }}</h6>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted d-block">Location</small>
+                            <span>{{ booking.address }}</span>
+                        </div>
+                        {% if booking.notes %}
+                        <div class="mb-3">
+                            <small class="text-muted d-block">Notes</small>
+                            <span class="text-secondary small">{{ booking.notes }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="d-flex gap-2">
+                            <form method="POST"
+                                action="{{ url_for('professional.accept_booking', booking_id=booking.id) }}"
+                                class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check me-1"></i>
+                                    Accept</button>
+                            </form>
+                            <form method="POST"
+                                action="{{ url_for('professional.reject_booking', booking_id=booking.id) }}"
+                                class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Decline this request?')"><i class="fas fa-times me-1"></i>
+                                    Decline</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Today's Bookings -->
+        <h5 class="mb-3"><i class="fas fa-calendar-check me-2" style="color: var(--primary-warm);"></i>Today's Schedule
+        </h5>
+        <div class="card mb-4">
+            <div class="table-responsive">
+                <table class="table table-dark mb-0">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if today_bookings %}
+                        {% for booking in today_bookings %}
+                        <tr>
+                            <td><strong>{{ booking.customer.username }}</strong><br><small class="text-muted">{{
+                                    booking.customer.phone }}</small></td>
+                            <td>{{ booking.service.name }}</td>
+                            <td>{{ booking.booking_time.strftime('%I:%M %p') }}</td>
+                            <td><small>{{ booking.address[:30] }}{% if booking.address|length > 30 %}...{% endif
+                                    %}</small></td>
+                            <td><span class="badge badge-primary">Scheduled</span></td>
+                            <td>
+                                <form method="POST"
+                                    action="{{ url_for('professional.complete_booking', booking_id=booking.id) }}"
+                                    style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                        onclick="return confirm('Mark as complete?')">
+                                        <i class="fas fa-check"></i> Complete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4"><i
+                                    class="fas fa-calendar-check me-2"></i>No bookings for today</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('professional.earnings') }}" class="btn btn-secondary btn-sm"><i
+                    class="fas fa-chart-line me-2"></i>View Earnings</a>
+            <a href="{{ url_for('professional.profile') }}" class="btn btn-outline-primary btn-sm"><i
+                    class="fas fa-user-edit me-2"></i>Update Profile</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

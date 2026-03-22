@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-th-large me-2"></i>Customer Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('customer.dashboard') }}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                Dashboard</a>
+            <a href="{{ url_for('customer.book_service') }}" class="sidebar-link"><i class="fas fa-plus-circle"></i>
+                Book Service</a>
+            <a href="{{ url_for('customer.search_services') }}" class="sidebar-link"><i class="fas fa-search"></i>
+                Search</a>
+            <a href="{{ url_for('customer.notifications') }}" class="sidebar-link active"><i class="fas fa-bell"></i>
+                Notifications</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <h2 class="mb-1">Notifications</h2>
+            <p class="text-secondary mb-0">Stay up to date with your bookings and services</p>
+        </section>
+
+        <div class="card">
+            <div class="card-body p-0">
+                {% for notif in notifications.items %}
+                <div class="d-flex align-items-start gap-3 p-3 notification-item {{ 'unread' if not notif.is_read else '' }}"
+                    style="border-bottom: 1px solid var(--border-color);">
+                    <div class="icon-gradient {{ 'icon-gradient-purple' if notif.type == 'success' else 'icon-gradient-cyan' if notif.type == 'info' else '' }}"
+                        style="width:2.5rem; height: 2.5rem; border-radius: 50%; flex-shrink:0;">
+                        <i class="fas fa-{{ 'check-circle' if notif.type == 'success' else 'info-circle' if notif.type == 'info' else 'exclamation-triangle' if notif.type == 'warning' else 'times-circle' }}"
+                            style="color: white; font-size: 0.8rem;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="mb-1">{{ notif.message }}</p>
+                        <small class="text-muted">{{ notif.created_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                    </div>
+                    {% if notif.link %}
+                    <a href="{{ notif.link }}" class="btn btn-sm btn-outline-primary align-self-center">View</a>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-bell-slash" style="font-size: 3rem; color: var(--text-muted);"></i>
+                    <h5 class="mt-3">No notifications</h5>
+                    <p class="text-muted">You're all caught up!</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if notifications.pages > 1 %}
+            <div class="card-footer">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if notifications.has_prev %}
+                        <li class="page-item"><a class="page-link"
+                                href="{{ url_for('customer.notifications', page=notifications.prev_num) }}">Previous</a>
+                        </li>
+                        {% endif %}
+                        {% for p in notifications.iter_pages() %}
+                        {% if p %}<li class="page-item {{ 'active' if p == notifications.page }}"><a class="page-link"
+                                href="{{ url_for('customer.notifications', page=p) }}">{{ p }}</a></li>{% endif %}
+                        {% endfor %}
+                        {% if notifications.has_next %}
+                        <li class="page-item"><a class="page-link"
+                                href="{{ url_for('customer.notifications', page=notifications.next_num) }}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ service.name }} - HomeServe{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<section class="section-padding"
+    style="padding-top: 6rem; background: radial-gradient(circle at 50% 0%, rgba(6, 201, 217, 0.1) 0%, transparent 70%);">
+    <div class="container-fluid">
+        <a href="{{ url_for('main.services') }}" class="text-primary mb-3">
+            <i class="fas fa-arrow-left me-2"></i> Back to Services
+        </a>
+        <h1 class="mb-2">{{ service.name }}</h1>
+        <p class="lead text-secondary">{{ service.description }}</p>
+    </div>
+</section>
+
+<!-- Service Details -->
+<section class="section-padding">
+    <div class="container-fluid">
+        <div class="row g-5">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">Service Overview</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-gradient icon-gradient-cyan me-3">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted">Typical Duration</small>
+                                        <h6>{{ service.duration_minutes }} minutes</h6>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-gradient icon-gradient-purple me-3">
+                                        <i class="fas fa-tag"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted">Base Price</small>
+                                        <h6>${{ service.base_price }} per hour</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">What's Included</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Professional assessment</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Quality workmanship</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Warranty on service</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Cleanup after completion
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Verified Professionals</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            {% for professional in professionals %}
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-gradient icon-gradient-cyan me-3"
+                                        style="width: 3rem; height: 3rem;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">{{ professional.user.username }}</h6>
+                                        <small class="text-muted">{{ professional.total_jobs }} jobs completed</small>
+                                        <div class="mt-1">
+                                            <span class="badge badge-warning">
+                                                <i class="fas fa-star"></i> {{ professional.rating }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="card sticky-top glow-md" style="top: 100px;">
+                    <div class="card-header">
+                        <h5 class="mb-0">Book This Service</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <small class="text-muted d-block mb-2">Service Price</small>
+                            <h3 class="gradient-text">${{ service.base_price }}</h3>
+                            <small class="text-muted">per hour</small>
+                        </div>
+
+                        {% if current_user.is_authenticated and current_user.role == 'customer' %}
+                        <div class="alert alert-info" style="border-color: var(--primary-cyan);">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <small>Ready to book? Click the button below to proceed.</small>
+                        </div>
+                        <a href="{{ url_for('customer.book_service') }}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-calendar"></i> Book Now
+                        </a>
+                        {% elif not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-sign-in-alt"></i> Login to Book
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </a>
+                        {% else %}
+                        <div class="alert alert-warning" style="border-color: var(--accent-amber);">
+                            <small>Only customers can book services. Please log in as a customer.</small>
+                        </div>
+                        {% endif %}
+
+                        <div class="divider my-4"></div>
+
+                        <h6 class="mb-3">Why Choose HomeServe?</h6>
+                        <ul class="list-unstyled text-sm">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> <small>Verified
+                                    professionals</small></li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> <small>Transparent
+                                    pricing</small></li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> <small>Quality
+                                    guaranteed</small></li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> <small>24/7 support</small>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

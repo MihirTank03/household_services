@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error - HomeServe{% endblock %}
+
+{% block content %}
+<section class="section-padding text-center"
+    style="padding-top: 8rem; min-height: 60vh; display: flex; align-items: center; justify-content: center;">
+    <div class="container-fluid">
+        <h1 class="gradient-text" style="font-size: 6rem;">500</h1>
+        <h3 class="mb-3">Internal Server Error</h3>
+        <p class="text-secondary mb-4">Something went wrong on our end. Please try again later.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+            <i class="fas fa-home me-2"></i> Back to Home
+        </a>
+    </div>
+</section>
+{% endblock %}

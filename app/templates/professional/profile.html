@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-briefcase me-2"></i>Pro Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('professional.dashboard') }}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                Dashboard</a>
+            <a href="{{ url_for('professional.earnings') }}" class="sidebar-link"><i class="fas fa-chart-line"></i>
+                Earnings</a>
+            <a href="{{ url_for('professional.profile') }}" class="sidebar-link active"><i class="fas fa-user-edit"></i>
+                Profile</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <h2 class="mb-1">Professional Profile</h2>
+            <p class="text-secondary mb-0">Update your expertise and service details</p>
+        </section>
+
+        <div class="row g-4">
+            <!-- Profile Form -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Edit Profile</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('professional.profile') }}"
+                            enctype="multipart/form-data">
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                <label class="form-label">Service Category</label>
+                                {{ form.service_category(class="form-select") }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Bio / About Me</label>
+                                {{ form.bio(class="form-control", rows="4", placeholder="Tell customers about your
+                                experience and skills...") }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Service Area Address</label>
+                                {{ form.address(class="form-control", rows="2", placeholder="Your service area or
+                                address") }}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Years of Experience</label>
+                                    {{ form.experience_years(class="form-control", placeholder="e.g. 5") }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Hourly Rate ($)</label>
+                                    {{ form.hourly_rate(class="form-control", placeholder="e.g. 50") }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Upload Documents (Optional)</label>
+                                {{ form.documents(class="form-control") }}
+                                <small class="text-muted">Upload certifications, licenses, or ID proof</small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Summary -->
+            <div class="col-lg-4">
+                <div class="card mb-3">
+                    <div class="card-body text-center py-4">
+                        <div class="icon-gradient icon-gradient-cyan mx-auto mb-3"
+                            style="width: 4rem; height: 4rem; font-size: 2rem; border-radius: 50%;">
+                            <i class="fas fa-user-tie" style="color: white;"></i>
+                        </div>
+                        <h5>{{ current_user.username }}</h5>
+                        <p class="text-muted small mb-2">{{ current_user.email }}</p>
+                        <span class="badge badge-primary">{{ professional.service_category.capitalize() }}</span>
+                        {% if professional.verified %}
+                        <span class="badge badge-success ms-1"><i class="fas fa-check-circle"></i> Verified</span>
+                        {% else %}
+                        <span class="badge badge-warning ms-1">Pending Verification</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Performance</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Rating</span>
+                            <strong>{{ professional.rating }}/5 <i class="fas fa-star"
+                                    style="color: var(--accent-gold); font-size: 0.8rem;"></i></strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Total Jobs</span>
+                            <strong>{{ professional.total_jobs }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Hourly Rate</span>
+                            <strong>${{ professional.hourly_rate }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Experience</span>
+                            <strong>{{ professional.experience_years or 0 }} years</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Member Since</span>
+                            <strong>{{ professional.created_at.strftime('%b %Y') }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account - HomeServe{% endblock %}
+
+{% block content %}
+<section class="section-padding" style="padding-top: 6rem; padding-bottom: 6rem;">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card glow-md">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <h2 class="gradient-text mb-2">Join HomeServe</h2>
+                            <p class="text-secondary">Create your account to get started</p>
+                        </div>
+
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="form-floating mb-3">
+                                {{ form.username(class="form-control", placeholder="username") }}
+                                {{ form.username.label }}
+                                {% if form.username.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.email(class="form-control", placeholder="email@example.com") }}
+                                {{ form.email.label }}
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.phone(class="form-control", placeholder="Phone") }}
+                                {{ form.phone.label }}
+                                {% if form.phone.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.phone.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.role.label(class="form-label") }}
+                                {{ form.role(class="form-select") }}
+                                {% if form.role.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.role.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3" id="service-category-div" style="display: none;">
+                                {{ form.service_category.label(class="form-label") }}
+                                {{ form.service_category(class="form-select") }}
+                                <small class="text-muted">Select your primary service category</small>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.password(class="form-control", placeholder="Password") }}
+                                {{ form.password.label }}
+                                {% if form.password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.confirm_password(class="form-control", placeholder="Confirm Password") }}
+                                {{ form.confirm_password.label }}
+                                {% if form.confirm_password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.confirm_password.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                <label class="form-check-label" for="termsCheck">
+                                    <small>I agree to the Terms of Service and Privacy Policy</small>
+                                </label>
+                            </div>
+
+                            {{ form.submit(class="btn btn-primary w-100 mb-3") }}
+                        </form>
+
+                        <div class="text-center">
+                            <small class="text-secondary">
+                                Already have an account? 
+                                <a href="{{ url_for('auth.login') }}" class="text-primary">Log in here</a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.querySelector('select[name="role"]');
+        const serviceDiv = document.getElementById('service-category-div');
+        
+        function updateServiceCategory() {
+            if (roleSelect.value === 'professional') {
+                serviceDiv.style.display = 'block';
+            } else {
+                serviceDiv.style.display = 'none';
+            }
+        }
+        
+        roleSelect.addEventListener('change', updateServiceCategory);
+        updateServiceCategory();
+    });
+</script>
+{% endblock %}

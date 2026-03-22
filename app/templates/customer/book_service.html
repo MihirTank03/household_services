@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Book a Service - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-th-large me-2"></i>Customer Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('customer.dashboard') }}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                Dashboard</a>
+            <a href="{{ url_for('customer.book_service') }}" class="sidebar-link active"><i
+                    class="fas fa-plus-circle"></i> Book Service</a>
+            <a href="{{ url_for('customer.search_services') }}" class="sidebar-link"><i class="fas fa-search"></i>
+                Search</a>
+            <a href="{{ url_for('customer.notifications') }}" class="sidebar-link"><i class="fas fa-bell"></i>
+                Notifications</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <a href="{{ url_for('customer.dashboard') }}" class="btn btn-sm btn-outline-primary"><i
+                        class="fas fa-arrow-left"></i></a>
+                <h2 class="mb-0">Book a Service</h2>
+            </div>
+            <p class="text-secondary mb-0">Fill in the details below to schedule your service</p>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Booking Details</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('customer.book_service') }}" class="needs-validation"
+                            novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                <label class="form-label">Select Service</label>
+                                {{ form.service_id(class="form-select") }}
+                                {% for error in form.service_id.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date</label>
+                                    {{ form.booking_date(class="form-control", type="date") }}
+                                    {% for error in form.booking_date.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Time</label>
+                                    {{ form.booking_time(class="form-control", type="time") }}
+                                    {% for error in form.booking_time.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Service Address</label>
+                                {{ form.address(class="form-control", rows="3", placeholder="Enter the address where the
+                                service is needed") }}
+                                {% for error in form.address.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Additional Notes (Optional)</label>
+                                {{ form.notes(class="form-control", rows="2", placeholder="Any special instructions or
+                                details") }}
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-calendar-check me-2"></i> Confirm Booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Booking Tips</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-3 mb-3">
+                            <i class="fas fa-clock" style="color: var(--primary-warm); margin-top: 3px;"></i>
+                            <small class="text-secondary">Book at least 24 hours in advance for the best
+                                availability.</small>
+                        </div>
+                        <div class="d-flex gap-3 mb-3">
+                            <i class="fas fa-map-marker-alt" style="color: var(--primary-warm); margin-top: 3px;"></i>
+                            <small class="text-secondary">Provide a detailed address for faster service.</small>
+                        </div>
+                        <div class="d-flex gap-3 mb-3">
+                            <i class="fas fa-info-circle" style="color: var(--primary-warm); margin-top: 3px;"></i>
+                            <small class="text-secondary">Use the notes section to describe your issue in
+                                detail.</small>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <i class="fas fa-star" style="color: var(--accent-gold); margin-top: 3px;"></i>
+                            <small class="text-secondary">After completion, leave a review to help other
+                                customers.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

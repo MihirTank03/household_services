@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="HomeServe - Professional household services platform connecting you with verified service professionals.">
+    <meta name="keywords" content="household services, plumbing, electrical, cleaning, carpentry, painting, HVAC">
+    <meta name="author" content="HomeServe">
+    <title>{% block title %}HomeServe - Professional Household Services{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-home-alt"></i> HomeServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.services') }}">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.contact') }}">Contact</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'customer' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('customer.search_services') }}">
+                            <i class="fas fa-search"></i> Search
+                        </a>
+                    </li>
+                    {% elif current_user.role == 'professional' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('professional.dashboard') }}">Requests</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('professional.earnings') }}">Earnings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('professional.profile') }}">Profile</a>
+                    </li>
+                    {% elif current_user.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.analytics') }}">Analytics</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Notification Bell -->
+                    <li class="nav-item">
+                        <a class="nav-link position-relative"
+                            href="{% if current_user.role == 'customer' %}{{ url_for('customer.notifications') }}{% elif current_user.role == 'professional' %}{{ url_for('professional.dashboard') }}{% elif current_user.role == 'admin' %}{{ url_for('admin.dashboard') }}{% else %}#{% endif %}"
+                            id="notifBell">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge-notif" id="notifCount" style="display:none;"></span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> {{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="userDropdown">
+                            {% if current_user.role == 'professional' %}
+                            <li><a class="dropdown-item" href="{{ url_for('professional.profile') }}">Profile</a></li>
+                            {% elif current_user.role == 'customer' %}
+                            <li><a class="dropdown-item" href="{{ url_for('customer.dashboard') }}">My Dashboard</a>
+                            </li>
+                            {% elif current_user.role == 'admin' %}
+                            <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+                            </li>
+                            {% else %}
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            {% endif %}
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary btn-sm ms-2" href="{{ url_for('auth.register') }}">Sign Up</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages (Toast-style) -->
+    <div id="toast-container"></div>
+    <div class="container-fluid mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show flash-toast"
+            role="alert">
+            <i
+                class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-triangle' if category == 'warning' else 'fa-info-circle' if category == 'info' else 'fa-times-circle' }} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" style="display:none;">
+        <div class="spinner-container">
+            <div class="spinner-border text-warning" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-darker mt-5 py-5 border-top" style="border-top: 1px solid rgba(229, 148, 58, 0.1);">
+        <div class="container-fluid">
+            <div class="row g-4">
+                <div class="col-md-4 col-sm-6">
+                    <h5 class="gradient-text-cyan-purple mb-3">HomeServe</h5>
+                    <p class="text-muted small">Your trusted platform for professional household services. Connecting
+                        homes with verified professionals since 2024.</p>
+                </div>
+                <div class="col-md-2 col-sm-6">
+                    <h6 class="mb-3">Quick Links</h6>
+                    <ul class="list-unstyled text-muted small">
+                        <li><a href="{{ url_for('main.index') }}" class="text-decoration-none">Home</a></li>
+                        <li><a href="{{ url_for('main.services') }}" class="text-decoration-none">Services</a></li>
+                        <li><a href="{{ url_for('main.contact') }}" class="text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 col-sm-6">
+                    <h6 class="mb-3">Company</h6>
+                    <ul class="list-unstyled text-muted small">
+                        <li><a href="#" class="text-decoration-none">About Us</a></li>
+                        <li><a href="#" class="text-decoration-none">Blog</a></li>
+                        <li><a href="#" class="text-decoration-none">Careers</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 col-sm-6">
+                    <h6 class="mb-3">Legal</h6>
+                    <ul class="list-unstyled text-muted small">
+                        <li><a href="#" class="text-decoration-none">Privacy</a></li>
+                        <li><a href="#" class="text-decoration-none">Terms</a></li>
+                        <li><a href="#" class="text-decoration-none">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 col-sm-6">
+                    <h6 class="mb-3">Follow Us</h6>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-sm btn-outline-primary"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-primary"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-primary"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="divider my-4">
+            <div class="row">
+                <div class="col text-center text-muted small">
+                    <p>&copy; 2024 HomeServe. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

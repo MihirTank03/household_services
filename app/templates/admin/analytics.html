@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - HomeServe Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-shield-alt me-2"></i>Admin Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                Dashboard</a>
+            <a href="{{ url_for('admin.analytics') }}" class="sidebar-link active"><i class="fas fa-chart-bar"></i>
+                Analytics</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <h2 class="mb-1">Platform Analytics</h2>
+            <p class="text-secondary mb-0">Detailed insights and performance metrics</p>
+        </section>
+
+        <div class="row g-4 mb-4">
+            <!-- Bookings by Category -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Bookings by Category</h6>
+                    </div>
+                    <div class="card-body"><canvas id="categoryChart" height="300"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Monthly Revenue -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-dollar-sign me-2"></i>Monthly Revenue</h6>
+                    </div>
+                    <div class="card-body"><canvas id="revenueChart" height="300"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- New Users Over Time -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-user-plus me-2"></i>New Users Over Time</h6>
+                    </div>
+                    <div class="card-body"><canvas id="usersChart" height="300"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Top Professionals -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-trophy me-2"></i>Top Professionals</h6>
+                    </div>
+                    <div class="card-body">
+                        {% for prof in top_professionals %}
+                        <div class="d-flex align-items-center gap-3 mb-3 pb-3"
+                            style="border-bottom: 1px solid var(--border-color);">
+                            <div class="icon-gradient icon-gradient-cyan"
+                                style="width:2.5rem; height:2.5rem; border-radius:50%; flex-shrink:0;">
+                                <span style="color: white; font-weight: 700;">{{ loop.index }}</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">{{ prof.user.username }}</h6>
+                                <small class="text-muted">{{ prof.service_category.capitalize() }}</small>
+                            </div>
+                            <div class="text-end">
+                                <div>
+                                    {% for i in range(5) %}
+                                    <i class="fas fa-star"
+                                        style="color: {{ 'var(--accent-gold)' if i < (prof.rating|int) else 'var(--text-muted)' }}; font-size: 0.65rem;"></i>
+                                    {% endfor %}
+                                </div>
+                                <small class="text-muted">{{ prof.total_jobs }} jobs</small>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center py-3">No professionals yet</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    Chart.defaults.color = '#b0a695';
+    Chart.defaults.font.family = 'Inter';
+
+    // Category Doughnut
+    new Chart(document.getElementById('categoryChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_bookings.keys() | list | tojson }},
+        datasets: [{
+            data: {{ category_bookings.values() | list | tojson }},
+        backgroundColor: ['#e5943a', '#d97756', '#10b981', '#fbbf24', '#60a5fa', '#a78bfa'],
+        borderColor: '#1c1c1a', borderWidth: 2
+        }]
+    },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+});
+
+    // Revenue Line
+    const revLabels = {{ monthly_revenue.keys() | list | tojson }};
+    const revValues = {{ monthly_revenue.values() | list | tojson }};
+    new Chart(document.getElementById('revenueChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: revLabels.slice(-12),
+            datasets: [{
+                label: 'Revenue ($)',
+                data: revValues.slice(-12),
+                borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)',
+                fill: true, tension: 0.4, pointRadius: 4
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: 'rgba(229,148,58,0.1)' } }, x: { grid: { display: false } } }, plugins: { legend: { display: false } } }
+    });
+
+    // Users Bar
+    new Chart(document.getElementById('usersChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: {{ monthly_users.keys() | list | tojson }},
+        datasets: [{
+            label: 'New Users',
+            data: {{ monthly_users.values() | list | tojson }},
+        backgroundColor: 'rgba(229,148,58,0.7)',
+        borderColor: 'rgba(229,148,58,1)',
+        borderWidth: 1, borderRadius: 6
+        }]
+    },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: 'rgba(229,148,58,0.1)' } }, x: { grid: { display: false } } }, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

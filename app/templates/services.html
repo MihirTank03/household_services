@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Services - HomeServe{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<section class="section-padding" style="padding-top: 6rem; background: radial-gradient(circle at 50% 0%, rgba(6, 201, 217, 0.1) 0%, transparent 70%);">
+    <div class="container-fluid">
+        <h1 class="mb-2">All Services</h1>
+        <p class="lead text-secondary">Find the perfect professional for your household needs</p>
+    </div>
+</section>
+
+<!-- Services Grid -->
+<section class="section-padding">
+    <div class="container-fluid">
+        <div class="row g-4">
+            <!-- Filters -->
+            <div class="col-lg-3">
+                <div class="card sticky-top" style="top: 100px;">
+                    <div class="card-header">
+                        <h5 class="mb-0">Filters</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="mb-3">Categories</h6>
+                        <div class="list-group list-group-flush">
+                            <a href="{{ url_for('main.services') }}" class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+                                <i class="fas fa-th-large me-2"></i> All Services
+                            </a>
+                            {% for cat in categories %}
+                            <a href="{{ url_for('main.services', category=cat) }}" class="list-group-item list-group-item-action {% if selected_category == cat %}active{% endif %}">
+                                <i class="fas {% if cat == 'electrician' %}fa-bolt{% elif cat == 'plumber' %}fa-faucet{% elif cat == 'cleaner' %}fa-broom{% elif cat == 'carpenter' %}fa-hammer{% elif cat == 'painter' %}fa-paint-roller{% elif cat == 'hvac' %}fa-fan{% else %}fa-tools{% endif %} me-2"></i>
+                                {{ cat.capitalize() }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services -->
+            <div class="col-lg-9">
+                <div class="row g-4">
+                    {% for service in services.items %}
+                    <div class="col-md-6">
+                        <div class="card h-100 fade-in">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <span class="icon-gradient icon-gradient-cyan">
+                                            <i class="fas fa-tools"></i>
+                                        </span>
+                                    </div>
+                                    <span class="badge badge-primary">{{ service.category.capitalize() }}</span>
+                                </div>
+                                <h5 class="card-title mb-2">{{ service.name }}</h5>
+                                <p class="card-text text-secondary small mb-3">{{ service.description }}</p>
+                                <div class="row g-2 text-center mb-3">
+                                    <div class="col-6">
+                                        <small class="text-muted">Base Price</small>
+                                        <h6 class="gradient-text">${{ service.base_price }}/hr</h6>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Duration</small>
+                                        <h6>{{ service.duration_minutes }} min</h6>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('main.service_detail', service_id=service.id) }}" class="btn btn-primary w-100">
+                                    <i class="fas fa-arrow-right me-2"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if services.pages > 1 %}
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if services.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.services', page=services.prev_num, category=selected_category) }}">Previous</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in services.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num == services.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('main.services', page=page_num, category=selected_category) }}">{{ page_num }}</a>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if services.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.services', page=services.next_num, category=selected_category) }}">Next</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

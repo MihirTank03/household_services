@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}HomeServe - Professional Household Services at Your Doorstep{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section style="padding-top: 6rem; padding-bottom: 4rem; background: radial-gradient(circle at 50% 0%, rgba(6, 201, 217, 0.1) 0%, transparent 70%);">
+    <div class="container-fluid">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 fade-in">
+                <h1 class="display-4 mb-4">
+                    <span class="gradient-text">Reliable Home Services</span>
+                    <br> At Your Doorstep
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    Connect with verified professionals for all your household needs. From electrical work to plumbing, cleaning to carpentry—get it done fast and easy.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('main.services') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search"></i> Browse Services
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-user-plus"></i> Join as Professional
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 slide-in-right">
+                <div class="card glow-md">
+                    <div class="card-body text-center p-5">
+                        <i class="fas fa-tools text-success" style="font-size: 4rem;"></i>
+                        <h3 class="mt-4 mb-3">{{ stats.total_professionals }}+</h3>
+                        <p class="text-secondary">Verified Professionals</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="section-padding">
+    <div class="container-fluid">
+        <div class="row g-4 text-center">
+            <div class="col-md-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="gradient-text">{{ stats.total_bookings }}</h3>
+                        <p class="text-secondary text-sm">Total Bookings</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="gradient-text">{{ stats.completed_bookings }}</h3>
+                        <p class="text-secondary text-sm">Completed Services</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="gradient-text">{{ stats.total_users }}</h3>
+                        <p class="text-secondary text-sm">Satisfied Customers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="gradient-text-cyan-purple">4.8/5</h3>
+                        <p class="text-secondary text-sm">Average Rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Services -->
+<section class="section-padding bg-darker" style="background: radial-gradient(circle at 80% 100%, rgba(167, 139, 250, 0.05) 0%, transparent 70%);">
+    <div class="container-fluid">
+        <div class="text-center mb-5">
+            <h2 class="mb-2">Featured Services</h2>
+            <p class="lead text-secondary">Explore our most popular household services</p>
+        </div>
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 fade-in">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <span class="icon-gradient icon-gradient-cyan">
+                                <i class="fas fa-tools"></i>
+                            </span>
+                        </div>
+                        <h5 class="card-title mb-3">{{ service.name }}</h5>
+                        <p class="card-text small mb-4">{{ service.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge badge-primary">${{ service.base_price }}/hr</span>
+                            <a href="{{ url_for('main.service_detail', service_id=service.id) }}" class="btn btn-sm btn-outline-primary">
+                                Details <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{{ url_for('main.services') }}" class="btn btn-primary btn-lg">
+                View All Services <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section-padding">
+    <div class="container-fluid">
+        <div class="text-center mb-5">
+            <h2 class="mb-2">How It Works</h2>
+            <p class="lead text-secondary">Book a service in 4 simple steps</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center">
+                    <div class="icon-gradient icon-gradient-cyan mx-auto mb-3" style="width: 4rem; height: 4rem; font-size: 2rem;">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h5 class="mb-2">Browse</h5>
+                    <p class="text-secondary text-sm">Explore services and professionals</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center">
+                    <div class="icon-gradient icon-gradient-purple mx-auto mb-3" style="width: 4rem; height: 4rem; font-size: 2rem;">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <h5 class="mb-2">Book</h5>
+                    <p class="text-secondary text-sm">Select date, time and location</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center">
+                    <div class="icon-gradient icon-gradient-amber mx-auto mb-3" style="width: 4rem; height: 4rem; font-size: 2rem;">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h5 class="mb-2">Connect</h5>
+                    <p class="text-secondary text-sm">Get matched with verified professional</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="text-center">
+                    <div class="icon-gradient icon-gradient-cyan mx-auto mb-3" style="width: 4rem; height: 4rem; font-size: 2rem;">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h5 class="mb-2">Rate</h5>
+                    <p class="text-secondary text-sm">Share your experience with review</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section-padding" style="background: linear-gradient(135deg, rgba(6, 201, 217, 0.1) 0%, rgba(167, 139, 250, 0.1) 100%);">
+    <div class="container-fluid text-center">
+        <h2 class="mb-4">Ready to Get Your Service Done?</h2>
+        <p class="lead text-secondary mb-5">Join thousands of customers who trust HomeServe for quality household services</p>
+        <a href="{{ url_for('main.services') }}" class="btn btn-primary btn-lg me-3">
+            <i class="fas fa-search"></i> Browse Services
+        </a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-user-plus"></i> Become a Professional
+        </a>
+    </div>
+</section>
+
+{% endblock %}

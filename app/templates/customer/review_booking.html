@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Booking - HomeServe{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 700px; padding-top: 6rem;">
+    <div class="mb-4">
+        <a href="{{ url_for('customer.dashboard') }}" class="btn btn-sm btn-outline-primary"><i
+                class="fas fa-arrow-left me-1"></i> Back</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Rate Your Experience</h5>
+        </div>
+        <div class="card-body">
+            <!-- Booking Summary -->
+            <div class="d-flex justify-content-between align-items-center mb-4 p-3"
+                style="background: var(--bg-card); border-radius: var(--radius-lg);">
+                <div>
+                    <h6 class="mb-1">{{ booking.service.name }}</h6>
+                    <small class="text-muted">{{ booking.booking_date.strftime('%B %d, %Y') }} · ${{ booking.price
+                        }}</small>
+                </div>
+                <span class="badge badge-success">Completed</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('customer.review_booking', booking_id=booking.id) }}">
+                {{ form.hidden_tag() }}
+
+                <!-- Star Rating Selector -->
+                <div class="mb-4 text-center">
+                    <label class="form-label d-block">How would you rate this service?</label>
+                    <div class="star-rating-input" id="starRating">
+                        {% for i in range(1, 6) %}
+                        <i class="far fa-star star-select" data-value="{{ i }}"
+                            style="font-size: 2rem; color: var(--accent-gold); cursor: pointer; transition: 0.2s;"></i>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="rating" id="ratingValue" value="">
+                    {% if form.rating.errors %}
+                    {% for error in form.rating.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Review Text -->
+                <div class="mb-4">
+                    <label class="form-label">Your Review (Optional)</label>
+                    {{ form.review(class="form-control", rows="4", placeholder="Share your experience with this
+                    service...") }}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Submit
+                        Review</button>
+                    <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-primary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Interactive star rating
+    const stars = document.querySelectorAll('.star-select');
+    const ratingInput = document.getElementById('ratingValue');
+
+    stars.forEach(star => {
+        star.addEventListener('click', () => {
+            const val = parseInt(star.dataset.value);
+            ratingInput.value = val;
+            stars.forEach((s, idx) => {
+                s.className = idx < val ? 'fas fa-star star-select' : 'far fa-star star-select';
+            });
+        });
+        star.addEventListener('mouseenter', () => {
+            const val = parseInt(star.dataset.value);
+            stars.forEach((s, idx) => {
+                s.style.transform = idx < val ? 'scale(1.2)' : 'scale(1)';
+            });
+        });
+        star.addEventListener('mouseleave', () => {
+            stars.forEach(s => s.style.transform = 'scale(1)');
+        });
+    });
+</script>
+{% endblock %}

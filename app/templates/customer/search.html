@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Services - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-th-large me-2"></i>Customer Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('customer.dashboard') }}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                Dashboard</a>
+            <a href="{{ url_for('customer.book_service') }}" class="sidebar-link"><i class="fas fa-plus-circle"></i>
+                Book Service</a>
+            <a href="{{ url_for('customer.search_services') }}" class="sidebar-link active"><i
+                    class="fas fa-search"></i> Search</a>
+            <a href="{{ url_for('customer.notifications') }}" class="sidebar-link"><i class="fas fa-bell"></i>
+                Notifications</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <h2 class="mb-1">Search Services</h2>
+            <p class="text-secondary mb-0">Find services and professionals by category, location, and price</p>
+        </section>
+
+        <!-- Search Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('customer.search_services') }}" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {{ 'selected' if filters.category==cat }}>{{ cat.capitalize() }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="e.g. Downtown"
+                            value="{{ filters.location }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Min Price</label>
+                        <input type="number" name="min_price" class="form-control" placeholder="0"
+                            value="{{ filters.min_price if filters.min_price > 0 else '' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Max Price</label>
+                        <input type="number" name="max_price" class="form-control" placeholder="Any"
+                            value="{{ filters.max_price if filters.max_price < 10000 else '' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>
+                            Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results -->
+        {% if services %}
+        <h5 class="mb-3">Services Found ({{ services|length }})</h5>
+        <div class="row g-3 mb-4">
+            {% for service in services %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="mb-0"><i class="fas {{ service.icon }}"></i> {{ service.name }}</h5>
+                            <span class="badge badge-primary">${{ service.base_price }}/hr</span>
+                        </div>
+                        <p class="text-secondary small mb-3">{{ service.description[:100] }}{% if
+                            service.description|length > 100 %}...{% endif %}</p>
+                        <a href="{{ url_for('customer.book_service') }}?service_id={{ service.id }}"
+                            class="btn btn-sm btn-primary">
+                            <i class="fas fa-calendar-plus me-1"></i> Book Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Professionals -->
+        {% if professionals %}
+        <h5 class="mb-3">Available Professionals</h5>
+        <div class="row g-3">
+            {% for prof in professionals %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="icon-gradient icon-gradient-cyan"
+                                style="width:2.5rem; height:2.5rem; border-radius:50%;">
+                                <i class="fas fa-user-tie" style="color: white; font-size: 0.9rem;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">{{ prof.user.username }}</h6>
+                                <small class="text-muted">{{ prof.service_category.capitalize() }}</small>
+                            </div>
+                            {% if prof.verified %}
+                            <span class="badge badge-success ms-auto"><i class="fas fa-check-circle"></i></span>
+                            {% endif %}
+                        </div>
+                        <div class="mb-2">
+                            {% for i in range(5) %}
+                            <i class="fas fa-star"
+                                style="color: {{ 'var(--accent-gold)' if i < (prof.rating|int) else 'var(--text-muted)' }}; font-size: 0.75rem;"></i>
+                            {% endfor %}
+                            <small class="text-muted ms-1">{{ prof.rating }}/5 ({{ prof.total_jobs }} jobs)</small>
+                        </div>
+                        {% if prof.address %}
+                        <p class="text-secondary small mb-1"><i class="fas fa-map-marker-alt me-1"></i>{{
+                            prof.address[:50] }}</p>
+                        {% endif %}
+                        <p class="text-muted small mb-0">{{ prof.experience_years or 0 }}+ years experience · ${{
+                            prof.hourly_rate }}/hr</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if not services and not professionals %}
+        <div class="text-center py-5">
+            <i class="fas fa-search" style="font-size: 3rem; color: var(--text-muted);"></i>
+            <h5 class="mt-3">No results found</h5>
+            <p class="text-muted">Try adjusting your search filters</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

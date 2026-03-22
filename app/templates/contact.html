@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - HomeServe{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<section class="section-padding" style="padding-top: 6rem; background: radial-gradient(circle at 50% 0%, rgba(6, 201, 217, 0.1) 0%, transparent 70%);">
+    <div class="container-fluid">
+        <h1 class="mb-2">Get in Touch</h1>
+        <p class="lead text-secondary">We're here to help. Contact us anytime with questions or feedback</p>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="section-padding">
+    <div class="container-fluid">
+        <div class="row g-5">
+            <!-- Contact Form -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Send us a Message</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="form-floating mb-3">
+                                {{ form.name(class="form-control", placeholder="Your Name") }}
+                                {{ form.name.label }}
+                                {% if form.name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.email(class="form-control", placeholder="your@email.com") }}
+                                {{ form.email.label }}
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.email.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.subject(class="form-control", placeholder="Subject") }}
+                                {{ form.subject.label }}
+                                {% if form.subject.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.subject.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.message(class="form-control", placeholder="Your message", rows=5, style="height: 150px;") }}
+                                {{ form.message.label }}
+                                {% if form.message.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.message.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {{ form.submit(class="btn btn-primary w-100") }}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="col-lg-6">
+                <h4 class="mb-4">Other Ways to Reach Us</h4>
+                
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <div class="icon-gradient icon-gradient-cyan me-3">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Address</h6>
+                                <p class="text-secondary text-sm mb-0">123 Tech Street, Silicon Valley, CA 94025</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <div class="icon-gradient icon-gradient-purple me-3">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Phone</h6>
+                                <p class="text-secondary text-sm mb-0">+1 (555) 123-4567</p>
+                                <small class="text-muted">Available 24/7</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <div class="icon-gradient icon-gradient-amber me-3">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Email</h6>
+                                <p class="text-secondary text-sm mb-0">support@homeserve.com</p>
+                                <small class="text-muted">We reply within 24 hours</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="mb-3">Follow Us</h6>
+                        <div class="d-flex gap-2">
+                            <a href="#" class="btn btn-outline-primary btn-sm"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="btn btn-outline-primary btn-sm"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="btn btn-outline-primary btn-sm"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="btn btn-outline-primary btn-sm"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="section-padding bg-darker" style="background: radial-gradient(circle at 80% 100%, rgba(167, 139, 250, 0.05) 0%, transparent 70%);">
+    <div class="container-fluid">
+        <div class="text-center mb-5">
+            <h2 class="mb-2">Frequently Asked Questions</h2>
+            <p class="lead text-secondary">Find answers to common questions</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">How do I book a service?</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary text-sm">Simply browse our services, select the one you need, choose a date and time, and provide your address. A professional will be assigned to your booking.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Are professionals verified?</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary text-sm">Yes, all professionals on HomeServe are verified and background checked. We ensure quality and reliability for every booking.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">What's your cancellation policy?</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary text-sm">You can cancel bookings up to 2 hours before the scheduled time for a full refund. Late cancellations may incur a fee.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Is there a warranty on services?</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary text-sm">Yes, all services come with a 30-day satisfaction guarantee. If you're not satisfied, we'll make it right.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

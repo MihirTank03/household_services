@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-th-large me-2"></i>Customer Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('customer.dashboard') }}" class="sidebar-link active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('customer.book_service') }}" class="sidebar-link">
+                <i class="fas fa-plus-circle"></i> Book Service
+            </a>
+            <a href="{{ url_for('customer.search_services') }}" class="sidebar-link">
+                <i class="fas fa-search"></i> Search Services
+            </a>
+            <a href="{{ url_for('customer.notifications') }}" class="sidebar-link">
+                <i class="fas fa-bell"></i> Notifications
+            </a>
+            <a href="{{ url_for('customer.dashboard', status='pending') }}"
+                class="sidebar-link {% if status_filter == 'pending' %}active{% endif %}">
+                <i class="fas fa-clock"></i> Pending
+            </a>
+            <a href="{{ url_for('customer.dashboard', status='completed') }}"
+                class="sidebar-link {% if status_filter == 'completed' %}active{% endif %}">
+                <i class="fas fa-check-circle"></i> Completed
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <!-- Header -->
+        <section class="mb-4" style="padding-top: 1rem;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h2 class="mb-1">Welcome, {{ current_user.username }}!</h2>
+                    <p class="text-secondary mb-0">Manage your bookings and services</p>
+                </div>
+                <a href="{{ url_for('customer.book_service') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i> Book Service
+                </a>
+            </div>
+        </section>
+
+        <!-- Stats Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-calendar-alt mb-2" style="font-size:1.5rem; color: var(--primary-warm);"></i>
+                        <h3 class="gradient-text mb-0">{{ stats.total_bookings }}</h3>
+                        <small class="text-muted">Total Bookings</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-hourglass-half mb-2" style="font-size:1.5rem; color: #fbbf24;"></i>
+                        <h3 class="gradient-text mb-0">{{ stats.pending_bookings }}</h3>
+                        <small class="text-muted">Pending</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-check-circle mb-2" style="font-size:1.5rem; color: #10b981;"></i>
+                        <h3 class="gradient-text mb-0">{{ stats.completed_bookings }}</h3>
+                        <small class="text-muted">Completed</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="card">
+                    <div class="card-body text-center py-3">
+                        <i class="fas fa-times-circle mb-2" style="font-size:1.5rem; color: #ef4444;"></i>
+                        <h3 class="gradient-text mb-0">{{ stats.cancelled_bookings }}</h3>
+                        <small class="text-muted">Cancelled</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Booking Summary</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="bookingChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Recent Notifications</h6>
+                    </div>
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                        {% if notifications %}
+                        {% for notif in notifications %}
+                        <div class="d-flex align-items-start gap-3 mb-3 pb-3"
+                            style="border-bottom: 1px solid var(--border-color);">
+                            <i class="fas fa-{{ 'check-circle text-success' if notif.type == 'success' else 'info-circle text-info' if notif.type == 'info' else 'exclamation-triangle text-warning' }}"
+                                style="margin-top: 3px;"></i>
+                            <div>
+                                <p class="mb-1 small">{{ notif.message }}</p>
+                                <small class="text-muted">{{ notif.created_at.strftime('%b %d, %I:%M %p') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-muted text-center py-3"><i class="fas fa-bell-slash me-2"></i>No notifications
+                            yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+            <a href="{{ url_for('customer.dashboard') }}"
+                class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-primary' }}">All</a>
+            <a href="{{ url_for('customer.dashboard', status='pending') }}"
+                class="btn btn-sm {{ 'btn-primary' if status_filter == 'pending' else 'btn-outline-primary' }}">Pending</a>
+            <a href="{{ url_for('customer.dashboard', status='accepted') }}"
+                class="btn btn-sm {{ 'btn-primary' if status_filter == 'accepted' else 'btn-outline-primary' }}">Accepted</a>
+            <a href="{{ url_for('customer.dashboard', status='completed') }}"
+                class="btn btn-sm {{ 'btn-primary' if status_filter == 'completed' else 'btn-outline-primary' }}">Completed</a>
+            <a href="{{ url_for('customer.dashboard', status='cancelled') }}"
+                class="btn btn-sm {{ 'btn-primary' if status_filter == 'cancelled' else 'btn-outline-primary' }}">Cancelled</a>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Your Bookings</h6>
+                <small class="text-muted">Page {{ bookings.page }} of {{ bookings.pages }}</small>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark mb-0">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Date & Time</th>
+                            <th>Address</th>
+                            <th>Status</th>
+                            <th>Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings.items %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('main.service_detail', service_id=booking.service_id) }}"
+                                    class="text-primary">
+                                    {{ booking.service.name }}
+                                </a>
+                            </td>
+                            <td>{{ booking.booking_date.strftime('%b %d, %Y') }} at {{
+                                booking.booking_time.strftime('%I:%M %p') }}</td>
+                            <td><small>{{ booking.address[:30] }}{% if booking.address|length > 30 %}...{% endif
+                                    %}</small></td>
+                            <td>
+                                {% if booking.status == 'pending' %}
+                                <span class="badge badge-warning">Pending</span>
+                                {% elif booking.status == 'accepted' %}
+                                <span class="badge badge-primary">Accepted</span>
+                                {% elif booking.status == 'completed' %}
+                                <span class="badge badge-success">Completed</span>
+                                {% elif booking.status == 'cancelled' %}
+                                <span class="badge badge-danger">Cancelled</span>
+                                {% elif booking.status == 'rejected' %}
+                                <span class="badge badge-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ booking.price }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    {% if booking.status in ('pending', 'accepted') %}
+                                    <form method="POST"
+                                        action="{{ url_for('customer.cancel_booking', booking_id=booking.id) }}"
+                                        style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('Cancel this booking?')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                    {% elif booking.status == 'completed' and not booking.review %}
+                                    <a href="{{ url_for('customer.review_booking', booking_id=booking.id) }}"
+                                        class="btn btn-sm btn-primary">
+                                        <i class="fas fa-star"></i> Review
+                                    </a>
+                                    {% elif booking.status == 'completed' and booking.rating %}
+                                    <span class="text-muted small">
+                                        {% for i in range(booking.rating) %}<i class="fas fa-star"
+                                            style="color: var(--accent-gold);"></i>{% endfor %}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="fas fa-calendar-alt me-2"></i>No bookings found.
+                                <a href="{{ url_for('customer.book_service') }}">Book your first service!</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if bookings.pages > 1 %}
+            <div class="card-footer">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if bookings.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="{{ url_for('customer.dashboard', page=bookings.prev_num, status=status_filter) }}">Previous</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+                        {% for page_num in bookings.iter_pages() %}
+                        {% if page_num %}
+                        <li class="page-item {{ 'active' if page_num == bookings.page }}">
+                            <a class="page-link"
+                                href="{{ url_for('customer.dashboard', page=page_num, status=status_filter) }}">{{
+                                page_num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        {% if bookings.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="{{ url_for('customer.dashboard', page=bookings.next_num, status=status_filter) }}">Next</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Booking Summary Doughnut Chart
+    const ctx = document.getElementById('bookingChart');
+    if (ctx) {
+        new Chart(ctx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ chart_data.labels | tojson }},
+    datasets: [{
+        data: {{ chart_data['values'] | tojson }},
+        backgroundColor: [
+        'rgba(251, 191, 36, 0.8)',   // Pending - yellow
+        'rgba(229, 148, 58, 0.8)',    // Accepted - warm
+        'rgba(16, 185, 129, 0.8)',    // Completed - green
+        'rgba(239, 68, 68, 0.8)',     // Cancelled - red
+    ],
+        borderColor: 'rgba(28, 28, 26, 1)',
+        borderWidth: 2
+            }]
+        },
+    options: {
+        responsive: true,
+            maintainAspectRatio: false,
+                plugins: {
+            legend: {
+                position: 'bottom',
+                    labels: { color: '#b0a695', font: { family: 'Inter' } }
+            }
+        }
+    }
+    });
+}
+</script>
+{% endblock %}

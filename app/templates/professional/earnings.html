@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Earnings - HomeServe{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h6 class="gradient-text mb-0"><i class="fas fa-briefcase me-2"></i>Pro Panel</h6>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('professional.dashboard') }}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                Dashboard</a>
+            <a href="{{ url_for('professional.earnings') }}" class="sidebar-link active"><i
+                    class="fas fa-chart-line"></i> Earnings</a>
+            <a href="{{ url_for('professional.profile') }}" class="sidebar-link"><i class="fas fa-user-edit"></i>
+                Profile</a>
+        </nav>
+    </aside>
+
+    <div class="dashboard-content">
+        <section class="mb-4" style="padding-top: 1rem;">
+            <h2 class="mb-1">Your Earnings</h2>
+            <p class="text-secondary mb-0">Track your income from completed services</p>
+        </section>
+
+        <!-- Total + Chart -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <div class="card glow-lg">
+                    <div class="card-body text-center p-4">
+                        <h6 class="text-muted text-uppercase mb-3">Total Earnings</h6>
+                        <h2 class="gradient-text-cyan-purple mb-2">${{ "%.2f"|format(total_earnings) }}</h2>
+                        <p class="text-secondary small mb-0">From {{ bookings|length }} completed services</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Monthly Earnings</h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="earningsChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Breakdown -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">Monthly Breakdown</h6>
+            </div>
+            <div class="card-body">
+                {% if monthly_earnings %}
+                {% for month, amount in monthly_earnings.items() %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-secondary">{{ month }}</span>
+                        <strong class="gradient-text">${{ "%.2f"|format(amount) }}</strong>
+                    </div>
+                    <div class="progress" style="height: 6px; background: var(--bg-darker);">
+                        <div class="progress-bar"
+                            style="width: {{ (amount / total_earnings * 100) if total_earnings > 0 else 0 }}%; background: linear-gradient(90deg, var(--primary-warm), var(--secondary-rose));"
+                            role="progressbar"></div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-4">No earnings yet. Complete your first service to start earning!
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Completed Services Table -->
+        <h5 class="mb-3">Completed Services</h5>
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-dark mb-0">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td><strong>{{ booking.service.name }}</strong></td>
+                            <td>{{ booking.customer.username }}</td>
+                            <td>{{ booking.updated_at.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <h6 class="gradient-text mb-0">${{ "%.2f"|format(booking.price) }}</h6>
+                            </td>
+                            <td>
+                                {% if booking.rating %}
+                                {% for i in range(booking.rating) %}<i class="fas fa-star"
+                                    style="color: var(--accent-gold);"></i>{% endfor %}
+                                {% for i in range(5 - booking.rating) %}<i class="far fa-star"
+                                    style="color: var(--text-muted);"></i>{% endfor %}
+                                <small class="text-secondary ms-1">{{ booking.rating }}/5</small>
+                                {% else %}
+                                <span class="badge badge-secondary">Not rated</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No completed services yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chartLabels = {{ chart_labels | tojson }};
+    const chartValues = {{ chart_values | tojson }};
+    if (document.getElementById('earningsChart') && chartLabels.length) {
+        new Chart(document.getElementById('earningsChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Earnings ($)',
+                    data: chartValues,
+                    backgroundColor: 'rgba(229, 148, 58, 0.7)',
+                    borderColor: 'rgba(229, 148, 58, 1)',
+                    borderWidth: 1, borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, grid: { color: 'rgba(229,148,58,0.1)' } }, x: { grid: { display: false } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+</script>
+{% endblock %}

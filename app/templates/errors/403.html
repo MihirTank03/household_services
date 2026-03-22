@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied - HomeServe{% endblock %}
+
+{% block content %}
+<section class="section-padding text-center"
+    style="padding-top: 8rem; min-height: 60vh; display: flex; align-items: center; justify-content: center;">
+    <div class="container-fluid">
+        <h1 class="gradient-text" style="font-size: 6rem;">403</h1>
+        <h3 class="mb-3">Access Denied</h3>
+        <p class="text-secondary mb-4">You don't have permission to access this page.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+            <i class="fas fa-home me-2"></i> Back to Home
+        </a>
+    </div>
+</section>
+{% endblock %}
